@@ -1,0 +1,60 @@
+name: m8-deploy
+
+on:
+  push:
+    tags:
+      - 'm8-v*'
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: m8-deploy
+  cancel-in-progress: false
+
+defaults:
+  run:
+    working-directory: m8-versioning
+
+env:
+  ARM_USE_OIDC:        "true"
+  ARM_CLIENT_ID:       ${{ vars.AZURE_CLIENT_ID }}
+  ARM_TENANT_ID:       ${{ vars.AZURE_TENANT_ID }}
+  ARM_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform fmt -check -recursive
+      - run: terraform init -backend=false
+      - run: terraform validate
+
+  deploy-dev:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: dev
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - run: |
+          terraform init \
+            -backend-config=backend.hcl \
+            -backend-config="key=m8-versioning/dev/network.tfstate"
+      - run: terraform apply -auto-approve -var-file="dev.tfvars"
+
+  deploy-prod:
+    needs: deploy-dev
+    runs-on: ubuntu-latest
+    environment: prod
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - run: |
+          terraform init \
+            -backend-config=backend.hcl \
+            -backend-config="key=m8-versioning/prod/network.tfstate"
+      - run: terraform apply -auto-approve -var-file="prod.tfvars"
