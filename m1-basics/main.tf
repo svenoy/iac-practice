@@ -23,7 +23,7 @@ resource "azurerm_virtual_network" "practice" {
   address_space       = ["10.0.0.0/16"]
   location            = azurerm_resource_group.practice.location
   resource_group_name = azurerm_resource_group.practice.name
-  tags = { purpose = "m1-practice" }
+  tags                = { purpose = "m1-practice" }
 }
 
 # Because azurerm_virtual_network.practice uses azurerm_resource_group.practice.name, Terraform 
