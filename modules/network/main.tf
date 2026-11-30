@@ -25,3 +25,29 @@ resource "azurerm_subnet" "data" {
   virtual_network_name = azurerm_virtual_network.this.name
   address_prefixes     = [cidrsubnet(var.vnet_cidr, 8, 2)]
 }
+
+# Added in course module 9 (on testing); it is used to simulate validation errors 
+# (as specified in network.tftest.hcl). SSH (port 22) is here allowed to be open to 
+# the internet (source address prefix "*"), but a test checks that it is not.
+resource "azurerm_network_security_group" "this" {
+  name                = "${var.prefix}-nsg"
+  location            = var.location
+  resource_group_name = var.resource_group_name
+
+  security_rule {
+    name                       = "ssh"
+    priority                   = 100
+    direction                  = "Inbound"
+    access                     = "Allow"
+    protocol                   = "Tcp"
+    source_port_range          = "*"
+    destination_port_range     = "22"
+    source_address_prefix      = var.ssh_source_prefix # I first used "*" to simulate validation error, but then a variable fixed the validation error.
+    destination_address_prefix = "*"
+  }
+}
+
+resource "azurerm_subnet_network_security_group_association" "this" {
+  subnet_id                 = azurerm_subnet.this.id
+  network_security_group_id = azurerm_network_security_group.this.id
+}
