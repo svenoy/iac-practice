@@ -15,7 +15,7 @@ run "subnets_have_expected_cidrs" {
   command = plan
 
   assert {
-    condition     = azurerm_subnet.this.address_prefixes[0] == "10.10.1.0/24"
+    condition     = azurerm_subnet.app.address_prefixes[0] == "10.10.1.0/24"
     error_message = "Primary subnet must be 10.10.1.0/24."
   }
 
