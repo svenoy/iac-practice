@@ -1,7 +1,7 @@
-# These attributes will be needed by other modules or stacks, so they are exported as outputs from 
-# this module; they will be taken into the root state file and can be referenced by other modules 
-# or stacks (primarily as inputs, possible also as outputs). Thus, the root state serves as a "hub" 
-# for the other modules or stacks (which are "spokes" in this architecture).
+# Root outputs are saved in this stack's remote state file. Separate stacks (such as 
+# m12-case/storage) read these values using a terraform_remote_state data source.
+# Child modules cannot read remote state directly; a root stack passes values down
+# to child modules through input variables.
 output "vnet_id" {
   description = "ID of the virtual network"
   value       = module.network.vnet_id
