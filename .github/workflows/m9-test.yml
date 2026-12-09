@@ -3,6 +3,9 @@ name: m9-test
 on:
   pull_request:
     branches: [main]
+    paths:
+      - 'modules/network/**'
+      - '.github/workflows/m9-test.yml'
   workflow_dispatch:
 
 permissions:
